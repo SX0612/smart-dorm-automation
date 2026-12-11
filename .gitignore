@@ -10,3 +10,7 @@
 /.clang-tidy
 **/.test
 /.appanalyzer
+
+# 课程提供的模板与评分材料不随仓库分发
+*个人报告模板.docx
+*评分标准.docx
