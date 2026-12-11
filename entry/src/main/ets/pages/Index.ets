@@ -1,6 +1,6 @@
 import { router } from '@kit.ArkUI';
 import { promptAction } from '@kit.ArkUI';
-import { DeviceState, EnvironmentData, ScenePreset } from '../common/models/Models';
+import { AutomationRule, DeviceState, EnvironmentData, ScenePreset } from '../common/models/Models';
 import { SCENES } from '../common/models/Defaults';
 import { AppStore } from '../common/state/AppStore';
 import { DeviceService } from '../features/devices/DeviceService';
@@ -13,6 +13,7 @@ struct Index {
   @State environment: EnvironmentData = AppStore.getInstance().getEnvironment();
   @State devices: DeviceState[] = AppStore.getInstance().getDevices();
   @State currentSceneId: string = AppStore.getInstance().state.currentSceneId;
+  @State rules: AutomationRule[] = AppStore.getInstance().state.rules.slice();
 
   aboutToAppear(): void {
     this.refresh();
@@ -32,6 +33,7 @@ struct Index {
       nightMode: env.nightMode
     };
     this.devices = store.getDevices().slice();
+    this.rules = store.state.rules.slice();
     this.currentSceneId = store.state.currentSceneId;
   }
 
@@ -200,6 +202,16 @@ struct Index {
               })
           }
           .width('100%')
+
+          Button(`自动化规则（${this.rules.length} 条）`)
+            .width('100%')
+            .height(44)
+            .fontSize(14)
+            .fontColor(Theme.ACCENT)
+            .backgroundColor(Theme.SOFT_GREEN)
+            .onClick(() => {
+              router.pushUrl({ url: 'pages/RuleListPage' });
+            })
 
           Column({ space: 10 }) {
             Text('场景切换')

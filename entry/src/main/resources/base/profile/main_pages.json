@@ -2,6 +2,8 @@
   "src": [
     "pages/Index",
     "pages/DevicePage",
-    "pages/EnvironmentPage"
+    "pages/EnvironmentPage",
+    "pages/RuleListPage",
+    "pages/RuleEditPage"
   ]
 }
