@@ -4,6 +4,7 @@
     "pages/DevicePage",
     "pages/EnvironmentPage",
     "pages/RuleListPage",
-    "pages/RuleEditPage"
+    "pages/RuleEditPage",
+    "pages/LogPage"
   ]
 }

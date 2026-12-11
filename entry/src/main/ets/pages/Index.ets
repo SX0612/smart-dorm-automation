@@ -1,10 +1,12 @@
 import { router } from '@kit.ArkUI';
 import { promptAction } from '@kit.ArkUI';
-import { AutomationRule, DeviceState, EnvironmentData, ScenePreset } from '../common/models/Models';
+import { AutomationRule, DeviceState, EngineResult, EnvironmentData, ExecutionLog, ScenePreset } from '../common/models/Models';
 import { SCENES } from '../common/models/Defaults';
 import { AppStore } from '../common/state/AppStore';
 import { DeviceService } from '../features/devices/DeviceService';
 import { EnvironmentService } from '../features/environment/EnvironmentService';
+import { RuleEngine } from '../features/engine/RuleEngine';
+import { LogService } from '../features/logs/LogService';
 import { Theme } from '../common/theme/Theme';
 
 @Entry
@@ -14,6 +16,8 @@ struct Index {
   @State devices: DeviceState[] = AppStore.getInstance().getDevices();
   @State currentSceneId: string = AppStore.getInstance().state.currentSceneId;
   @State rules: AutomationRule[] = AppStore.getInstance().state.rules.slice();
+  @State logs: ExecutionLog[] = AppStore.getInstance().state.logs.slice();
+  @State lastSummary: string = AppStore.getInstance().lastRunSummary;
 
   aboutToAppear(): void {
     this.refresh();
@@ -34,6 +38,8 @@ struct Index {
     };
     this.devices = store.getDevices().slice();
     this.rules = store.state.rules.slice();
+    this.logs = store.state.logs.slice();
+    this.lastSummary = store.lastRunSummary;
     this.currentSceneId = store.state.currentSceneId;
   }
 
@@ -62,25 +68,17 @@ struct Index {
     return scene === undefined ? '自定义环境' : scene.name;
   }
 
-  @Builder
-  MetricItem(value: string, unit: string, label: string, color: string) {
-    Column({ space: 4 }) {
-      Row({ space: 2 }) {
-        Text(value)
-          .fontSize(24)
-          .fontWeight(FontWeight.Bold)
-          .fontColor(color)
-        Text(unit)
-          .fontSize(12)
-          .fontColor(Theme.SUB)
-          .margin({ top: 8 })
-      }
-      Text(label)
-        .fontSize(12)
-        .fontColor(Theme.SUB)
-    }
-    .layoutWeight(1)
-    .alignItems(HorizontalAlign.Center)
+  runAutomation(): void {
+    const store: AppStore = AppStore.getInstance();
+    const result: EngineResult = RuleEngine.runRules(store.state.rules, store.getEnvironment(), store.getDevices());
+    LogService.append(result.logs);
+    const summary: string =
+      `匹配 ${result.summary.matched} 条规则 · 成功 ${result.summary.success} · ` +
+      `冲突跳过 ${result.summary.conflict} · 失败 ${result.summary.failed}`;
+    store.lastRunSummary = summary;
+    store.lastRunTime = Date.now();
+    promptAction.showToast({ message: summary, duration: 2600 });
+    this.refresh();
   }
 
   @Builder
@@ -171,9 +169,59 @@ struct Index {
             .width('100%')
 
             Row() {
-              this.MetricItem(`${this.environment.temperature}`, '℃', '温度', Theme.PRIMARY)
-              this.MetricItem(`${this.environment.humidity}`, '%', '湿度', Theme.ACCENT)
-              this.MetricItem(`${this.environment.illumination}`, 'lux', '光照', Theme.WARN)
+              Column({ space: 4 }) {
+                Row({ space: 2 }) {
+                  Text(`${this.environment.temperature}`)
+                    .fontSize(24)
+                    .fontWeight(FontWeight.Bold)
+                    .fontColor(Theme.PRIMARY)
+                  Text('℃')
+                    .fontSize(12)
+                    .fontColor(Theme.SUB)
+                    .margin({ top: 8 })
+                }
+                Text('温度')
+                  .fontSize(12)
+                  .fontColor(Theme.SUB)
+              }
+              .layoutWeight(1)
+              .alignItems(HorizontalAlign.Center)
+
+              Column({ space: 4 }) {
+                Row({ space: 2 }) {
+                  Text(`${this.environment.humidity}`)
+                    .fontSize(24)
+                    .fontWeight(FontWeight.Bold)
+                    .fontColor(Theme.ACCENT)
+                  Text('%')
+                    .fontSize(12)
+                    .fontColor(Theme.SUB)
+                    .margin({ top: 8 })
+                }
+                Text('湿度')
+                  .fontSize(12)
+                  .fontColor(Theme.SUB)
+              }
+              .layoutWeight(1)
+              .alignItems(HorizontalAlign.Center)
+
+              Column({ space: 4 }) {
+                Row({ space: 2 }) {
+                  Text(`${this.environment.illumination}`)
+                    .fontSize(24)
+                    .fontWeight(FontWeight.Bold)
+                    .fontColor(Theme.WARN)
+                  Text('lux')
+                    .fontSize(12)
+                    .fontColor(Theme.SUB)
+                    .margin({ top: 8 })
+                }
+                Text('光照')
+                  .fontSize(12)
+                  .fontColor(Theme.SUB)
+              }
+              .layoutWeight(1)
+              .alignItems(HorizontalAlign.Center)
             }
             .width('100%')
           }
@@ -203,15 +251,54 @@ struct Index {
           }
           .width('100%')
 
-          Button(`自动化规则（${this.rules.length} 条）`)
+          Column({ space: 8 }) {
+            Button('运行自动化')
+              .width('100%')
+              .height(50)
+              .fontSize(16)
+              .fontWeight(FontWeight.Medium)
+              .backgroundColor(Theme.ACCENT)
+              .onClick(() => {
+                this.runAutomation();
+              })
+            Row({ space: 6 }) {
+              Text('最近执行')
+                .fontSize(11)
+                .fontColor(Theme.SUB)
+              Text(this.lastSummary)
+                .fontSize(11)
+                .fontColor(Theme.TEXT)
+                .layoutWeight(1)
+                .maxLines(2)
+            }
             .width('100%')
-            .height(44)
-            .fontSize(14)
-            .fontColor(Theme.ACCENT)
-            .backgroundColor(Theme.SOFT_GREEN)
-            .onClick(() => {
-              router.pushUrl({ url: 'pages/RuleListPage' });
-            })
+          }
+          .padding(14)
+          .borderRadius(18)
+          .backgroundColor(Theme.CARD)
+          .shadow({ radius: 12, color: '#142E5B12', offsetY: 5 })
+
+          Row({ space: 10 }) {
+            Button(`自动化规则（${this.rules.length}）`)
+              .fontSize(13)
+              .layoutWeight(1)
+              .height(44)
+              .fontColor(Theme.ACCENT)
+              .backgroundColor(Theme.SOFT_GREEN)
+              .onClick(() => {
+                router.pushUrl({ url: 'pages/RuleListPage' });
+              })
+            Button(`执行日志（${this.logs.length}）`)
+              .fontSize(13)
+              .layoutWeight(1)
+              .height(44)
+              .fontColor(Theme.PRIMARY)
+              .backgroundColor(Theme.SOFT_BLUE)
+              .onClick(() => {
+                router.pushUrl({ url: 'pages/LogPage' });
+              })
+          }
+          .width('100%')
 
           Column({ space: 10 }) {
             Text('场景切换')

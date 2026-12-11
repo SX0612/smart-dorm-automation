@@ -8,6 +8,8 @@ import { createDefaultState } from '../models/Defaults';
 export class AppStore {
   private static instance: AppStore | undefined = undefined;
   state: AppState;
+  lastRunSummary: string = '尚未运行自动化';
+  lastRunTime: number = 0;
 
   private constructor() {
     this.state = createDefaultState();
