@@ -158,6 +158,7 @@ export class RuleService {
       }
       rules.push(rule);
     }
+    AppStore.getInstance().persist();
     return '';
   }
 
@@ -168,6 +169,7 @@ export class RuleService {
       return false;
     }
     rules.splice(index, 1);
+    AppStore.getInstance().persist();
     return true;
   }
 
@@ -178,6 +180,7 @@ export class RuleService {
     }
     rule.enabled = enabled;
     rule.updatedAt = Date.now();
+    AppStore.getInstance().persist();
     return true;
   }
 

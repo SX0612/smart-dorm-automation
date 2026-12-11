@@ -40,7 +40,9 @@ export class EnvironmentService {
     if (error.length > 0) {
       return error;
     }
-    AppStore.getInstance().setEnvironment(next);
+    const store: AppStore = AppStore.getInstance();
+    store.setEnvironment(next);
+    store.persist();
     return '';
   }
 
@@ -57,6 +59,7 @@ export class EnvironmentService {
       nightMode: scene.environment.nightMode
     });
     store.setScene(scene.id);
+    store.persist();
     return true;
   }
 }

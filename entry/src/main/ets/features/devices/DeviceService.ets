@@ -25,6 +25,7 @@ export class DeviceService {
       return { ok: false, message: `设备 ${deviceId} 不存在` };
     }
     device.isOn = !device.isOn;
+    AppStore.getInstance().persist();
     return { ok: true, message: `${device.deviceName}已${device.isOn ? '开启' : '关闭'}` };
   }
 
@@ -34,6 +35,7 @@ export class DeviceService {
       return { ok: false, message: `设备 ${deviceId} 不存在` };
     }
     device.isOn = on;
+    AppStore.getInstance().persist();
     return { ok: true, message: `${device.deviceName}已${on ? '开启' : '关闭'}` };
   }
 
@@ -75,6 +77,7 @@ export class DeviceService {
       return { ok: false, message: `${device.deviceName}参数越界：${DeviceService.valueRange(device.deviceType)}` };
     }
     device.value = value;
+    AppStore.getInstance().persist();
     return { ok: true, message: `${device.deviceName}参数已更新` };
   }
 
@@ -90,6 +93,7 @@ export class DeviceService {
       return { ok: false, message: `空调模式 ${mode} 非法` };
     }
     device.mode = mode;
+    AppStore.getInstance().persist();
     return { ok: true, message: `空调已切换${mode === 'cool' ? '制冷' : mode === 'heat' ? '制热' : '自动'}模式` };
   }
 

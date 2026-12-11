@@ -18,6 +18,7 @@ struct Index {
   @State rules: AutomationRule[] = AppStore.getInstance().state.rules.slice();
   @State logs: ExecutionLog[] = AppStore.getInstance().state.logs.slice();
   @State lastSummary: string = AppStore.getInstance().lastRunSummary;
+  @State saveFailed: boolean = AppStore.getInstance().lastSaveFailed;
 
   aboutToAppear(): void {
     this.refresh();
@@ -40,6 +41,7 @@ struct Index {
     this.rules = store.state.rules.slice();
     this.logs = store.state.logs.slice();
     this.lastSummary = store.lastRunSummary;
+    this.saveFailed = store.lastSaveFailed;
     this.currentSceneId = store.state.currentSceneId;
   }
 
@@ -75,8 +77,7 @@ struct Index {
     const summary: string =
       `匹配 ${result.summary.matched} 条规则 · 成功 ${result.summary.success} · ` +
       `冲突跳过 ${result.summary.conflict} · 失败 ${result.summary.failed}`;
-    store.lastRunSummary = summary;
-    store.lastRunTime = Date.now();
+    store.setLastRun(summary, Date.now());
     promptAction.showToast({ message: summary, duration: 2600 });
     this.refresh();
   }
@@ -152,6 +153,15 @@ struct Index {
 
       Scroll() {
         Column({ space: 16 }) {
+          if (this.saveFailed) {
+            Text('本地存储写入失败，当前运行状态仍可正常使用，重启后可能无法恢复。')
+              .fontSize(11)
+              .fontColor(Theme.DANGER)
+              .width('100%')
+              .padding(12)
+              .borderRadius(12)
+              .backgroundColor(Theme.SOFT_RED)
+          }
           Column({ space: 14 }) {
             Row() {
               Text('当前环境')

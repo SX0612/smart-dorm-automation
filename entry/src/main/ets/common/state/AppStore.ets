@@ -1,5 +1,6 @@
 import { AppState, DeviceState, EnvironmentData } from '../models/Models';
 import { createDefaultState } from '../models/Defaults';
+import { StatePersister } from './StatePersister';
 
 /**
  * 内存态全局仓库。页面与服务均通过该单例读写同一份 AppState，
@@ -10,6 +11,8 @@ export class AppStore {
   state: AppState;
   lastRunSummary: string = '尚未运行自动化';
   lastRunTime: number = 0;
+  lastSaveFailed: boolean = false;
+  private persister: StatePersister | undefined = undefined;
 
   private constructor() {
     this.state = createDefaultState();
@@ -20,6 +23,11 @@ export class AppStore {
       AppStore.instance = new AppStore();
     }
     return AppStore.instance;
+  }
+
+  /** 应用启动时由 EntryAbility 注入 Preferences 实现；单元测试可不注入。 */
+  setPersister(persister: StatePersister): void {
+    this.persister = persister;
   }
 
   getEnvironment(): EnvironmentData {
@@ -44,5 +52,21 @@ export class AppStore {
 
   reset(): void {
     this.state = createDefaultState();
+  }
+
+  /** 状态变更后异步落盘；写入失败只置标志位，不影响当前运行态。 */
+  persist(): void {
+    if (this.persister === undefined) {
+      return;
+    }
+    this.persister.saveState(this.state);
+  }
+
+  setLastRun(summary: string, time: number): void {
+    this.lastRunSummary = summary;
+    this.lastRunTime = time;
+    if (this.persister !== undefined) {
+      this.persister.saveLastRun(summary, time);
+    }
   }
 }

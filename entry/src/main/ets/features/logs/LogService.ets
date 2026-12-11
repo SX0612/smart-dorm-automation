@@ -11,6 +11,7 @@ export class LogService {
     if (logs.length > MAX_LOG_COUNT) {
       logs.splice(MAX_LOG_COUNT, logs.length - MAX_LOG_COUNT);
     }
+    AppStore.getInstance().persist();
   }
 
   static getAll(): ExecutionLog[] {
@@ -19,6 +20,7 @@ export class LogService {
 
   static clear(): void {
     AppStore.getInstance().state.logs.splice(0, AppStore.getInstance().state.logs.length);
+    AppStore.getInstance().persist();
   }
 
   static resultLabel(result: LogResult): string {
