@@ -1,0 +1,7 @@
+{
+  "src": [
+    "pages/Index",
+    "pages/DevicePage",
+    "pages/EnvironmentPage"
+  ]
+}
