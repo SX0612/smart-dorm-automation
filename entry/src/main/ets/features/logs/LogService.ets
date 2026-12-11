@@ -5,7 +5,7 @@ export class LogService {
   /** 新日志插入到最前面；超过 200 条时删除最旧记录。 */
   static append(entries: ExecutionLog[]): void {
     const logs: ExecutionLog[] = AppStore.getInstance().state.logs;
-    for (let i = entries.length - 1; i >= 0; i--) {
+    for (let i = 0; i < entries.length; i++) {
       logs.unshift(entries[i]);
     }
     if (logs.length > MAX_LOG_COUNT) {
