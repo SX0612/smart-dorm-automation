@@ -1,0 +1,23 @@
+class=localUnitTest
+test=assertContain
+result=Success
+class=SmartDormCoreTest
+test=A01_and_rule_matched
+result=Success
+test=A02_temperature_boundary
+result=Success
+test=A03_action_missing_device
+result=Success
+test=B01_environment_update
+result=Success
+test=B02_environment_bounds
+result=Success
+test=B03_environment_reject
+result=Success
+test=C01_rule_persist_roundtrip
+result=Success
+test=C02_same_priority_stable
+result=Success
+test=C03_corrupt_data_fallback
+result=Success
+Tests run: 10, Failure: 0, Error: 0, Pass: 10, Ignore: 0
