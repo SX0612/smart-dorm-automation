@@ -1,0 +1,8 @@
+class=StorageLogTest
+test=C01_rule_persist_roundtrip
+result=Success
+test=C02_same_priority_stable
+result=Success
+test=C03_corrupt_data_fallback
+result=Success
+Tests run: 10, Failure: 0, Error: 0, Pass: 10, Ignore: 0

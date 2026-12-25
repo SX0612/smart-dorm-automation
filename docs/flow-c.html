@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1400px; height: 1560px; background: #f3f6fc; color: #182236;
+    font-family: "Microsoft YaHei", "Segoe UI", sans-serif; padding: 34px 46px;
+  }
+  h1 { font-size: 28px; }
+  .sub { font-size: 13px; color: #7a8699; margin-top: 6px; margin-bottom: 24px; }
+  .flow { display: flex; gap: 22px; }
+  .steps { width: 760px; }
+  .step {
+    background: #fff; border-radius: 14px; padding: 14px 18px;
+    box-shadow: 0 5px 16px rgba(20,46,91,.08); border-left: 5px solid #2e5bff;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .step .num {
+    width: 30px; height: 30px; border-radius: 50%; background: #2e5bff; color: #fff;
+    font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none;
+  }
+  .step .txt { font-size: 15px; font-weight: 600; }
+  .step .sub2 { font-size: 11px; color: #7a8699; margin-top: 3px; font-weight: 400; }
+  .step.decision { border-left-color: #f5a623; }
+  .step.decision .num { background: #f5a623; }
+  .step.action { border-left-color: #00b39a; }
+  .step.action .num { background: #00b39a; }
+  .arrow { height: 26px; display: flex; align-items: center; justify-content: center; color: #a9b8d4; font-size: 18px; }
+  .branches { width: 520px; padding-top: 44px; }
+  .branch {
+    background: #fff; border-radius: 12px; padding: 12px 16px; margin-bottom: 14px;
+    border: 1px dashed #d9e1ef; box-shadow: 0 4px 12px rgba(20,46,91,.05);
+  }
+  .branch .label { font-size: 11px; color: #7a8699; }
+  .branch .label b { color: #f05252; }
+  .branch .result { font-size: 13px; font-weight: 600; margin-top: 4px; }
+  .branch .result.gray { color: #7a8699; }
+  .branch .result.orange { color: #c98a00; }
+  .branch .result.red { color: #f05252; }
+  .branch .result.green { color: #00806f; }
+  .footer {
+    margin-top: 20px; background: #fff; border-radius: 14px; padding: 16px 20px;
+    font-size: 12px; color: #43506a; line-height: 1.8;
+    box-shadow: 0 5px 16px rgba(20,46,91,.08); border-left: 5px solid #00b39a;
+  }
+</style>
+</head>
+<body>
+  <h1>规则管理、持久化与日志业务流程图</h1>
+  <div class="sub">规则保存 → Preferences 落盘 → 启动校验恢复；执行结果经 LogService 倒序记录并限制 200 条</div>
+
+  <div class="flow">
+    <div class="steps">
+      <div class="step"><div class="num">1</div><div><div class="txt">规则列表 / 新建或编辑规则</div><div class="sub2">RuleListPage 进入 RuleEditPage，采集名称、优先级、AND/OR、条件与动作</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step decision"><div class="num">2</div><div><div class="txt">RuleService.validate 校验通过？</div><div class="sub2">名称非空、优先级 1–100 整数、至少 1 条条件与 1 条动作、设备存在、值类型与范围匹配</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step action"><div class="num">3</div><div><div class="txt">保存 / 删除 / 启停规则</div><div class="sub2">saveRule 更新或新增 rules；deleteRule 删除；setEnabled 切换启用</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step"><div class="num">4</div><div><div class="txt">执行结果写入日志</div><div class="sub2">LogService.append：逐条 unshift 到头部（最新在前），超过 200 条裁剪最旧记录</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step"><div class="num">5</div><div><div class="txt">任一状态变化触发持久化</div><div class="sub2">AppStore.persist() → PreferencesPersister → StorageService.saveAppState</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step"><div class="num">6</div><div><div class="txt">JSON 序列化并写入 Preferences</div><div class="sub2">put(KEY_STATE, JSON.stringify(state)) + flush；最近摘要写入 KEY_LAST_RUN</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step"><div class="num">7</div><div><div class="txt">应用启动时读取本地数据</div><div class="sub2">EntryAbility.bootstrap → StorageService.init / loadAppState / loadLastRun</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step decision"><div class="num">8</div><div><div class="txt">AppStoreStateGuard.isValidState 通过？</div><div class="sub2">逐项检查 environment、devices、rules、logs、currentSceneId 的结构与字段类型</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step action"><div class="num">9</div><div><div class="txt">恢复状态并加载首页</div><div class="sub2">有效则替换 AppStore.state 并注入 PreferencesPersister；无效则保留默认数据</div></div></div>
+    </div>
+
+    <div class="branches">
+      <div class="branch"><div class="label"><b>否</b>（第 2 步）</div><div class="result red">saveRule 返回错误文案，页面 Toast 提示且不保存</div></div>
+      <div class="branch"><div class="label">日志边界</div><div class="result gray">超过 200 条时 splice 删除尾部最旧记录</div></div>
+      <div class="branch"><div class="label">写入异常</div><div class="result orange">PreferencesPersister 置 lastSaveFailed=true，首页提示但仍可操作</div></div>
+      <div class="branch"><div class="label"><b>否</b>（第 8 步）</div><div class="result gray">JSON 解析失败或字段缺失 → 返回 undefined → 回退默认状态</div></div>
+      <div class="branch"><div class="label">首次启动</div><div class="result green">Preferences 无数据 → 加载默认环境、设备、R01–R05 与空日志</div></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    关键约定：页面与业务服务不直接调用 Preferences，所有读写封装在 StorageService；持久化通过 StatePersister 接口注入，单元测试可用
+    JSON 序列化替代真实存储；启动流程先恢复数据再 loadContent，避免首帧用默认数据覆盖已保存状态。
+  </div>
+</body>
+</html>
