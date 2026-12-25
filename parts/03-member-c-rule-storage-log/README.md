@@ -3,8 +3,8 @@
 - 负责人：成员C（03）
 - GitHub 账号：yusheng4477
 - 负责模块：`features/rules/RuleService.ets`、`features/logs/LogService.ets`、`common/storage/*`、`common/state/AppStore.ets`、规则/日志页面与 `EntryAbility.ets`
-- 个人报告：[reports/03-成员C-规则管理与持久化日志-个人报告.docx](../../reports/03-成员C-规则管理与持久化日志-个人报告.docx)
-- 演示视频：[video/part-c-rule-storage-log.mp4](../../video/part-c-rule-storage-log.mp4)
+- 个人报告（本地，不随仓库上传）：`reports/03-成员C-规则管理与持久化日志-个人报告.docx`
+- 演示视频（本地，不随仓库上传）：`video/part-c-rule-storage-log.mp4`
 
 ## 本部分源码
 
