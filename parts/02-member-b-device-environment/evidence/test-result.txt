@@ -1,0 +1,8 @@
+class=DeviceEnvTest
+test=B01_environment_update
+result=Success
+test=B02_environment_bounds
+result=Success
+test=B03_environment_reject
+result=Success
+Tests run: 10, Failure: 0, Error: 0, Pass: 10, Ignore: 0
