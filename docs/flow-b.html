@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1400px; height: 1380px; background: #f3f6fc; color: #182236;
+    font-family: "Microsoft YaHei", "Segoe UI", sans-serif; padding: 34px 46px;
+  }
+  h1 { font-size: 28px; }
+  .sub { font-size: 13px; color: #7a8699; margin-top: 6px; margin-bottom: 24px; }
+  .flow { display: flex; gap: 22px; }
+  .steps { width: 760px; }
+  .step {
+    background: #fff; border-radius: 14px; padding: 14px 18px;
+    box-shadow: 0 5px 16px rgba(20,46,91,.08); border-left: 5px solid #2e5bff;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .step .num {
+    width: 30px; height: 30px; border-radius: 50%; background: #2e5bff; color: #fff;
+    font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none;
+  }
+  .step .txt { font-size: 15px; font-weight: 600; }
+  .step .sub2 { font-size: 11px; color: #7a8699; margin-top: 3px; font-weight: 400; }
+  .step.decision { border-left-color: #f5a623; }
+  .step.decision .num { background: #f5a623; }
+  .step.action { border-left-color: #00b39a; }
+  .step.action .num { background: #00b39a; }
+  .arrow { height: 26px; display: flex; align-items: center; justify-content: center; color: #a9b8d4; font-size: 18px; }
+  .branches { width: 520px; padding-top: 44px; }
+  .branch {
+    background: #fff; border-radius: 12px; padding: 12px 16px; margin-bottom: 14px;
+    border: 1px dashed #d9e1ef; box-shadow: 0 4px 12px rgba(20,46,91,.05);
+  }
+  .branch .label { font-size: 11px; color: #7a8699; }
+  .branch .label b { color: #f05252; }
+  .branch .result { font-size: 13px; font-weight: 600; margin-top: 4px; }
+  .branch .result.gray { color: #7a8699; }
+  .branch .result.orange { color: #c98a00; }
+  .branch .result.red { color: #f05252; }
+  .branch .result.green { color: #00806f; }
+  .footer {
+    margin-top: 20px; background: #fff; border-radius: 14px; padding: 16px 20px;
+    font-size: 12px; color: #43506a; line-height: 1.8;
+    box-shadow: 0 5px 16px rgba(20,46,91,.08); border-left: 5px solid #00b39a;
+  }
+</style>
+</head>
+<body>
+  <h1>设备管理与环境模拟业务流程图</h1>
+  <div class="sub">手动控制与环境调整：读取快照 → 采集输入 → 范围校验 → 写入 AppStore → 持久化与页面刷新</div>
+
+  <div class="flow">
+    <div class="steps">
+      <div class="step"><div class="num">1</div><div><div class="txt">打开设备管理 / 环境模拟</div><div class="sub2">页面 onPageShow 从 AppStore 读取当前设备与环境快照</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step"><div class="num">2</div><div><div class="txt">设备页采集操作</div><div class="sub2">开关、滑块、档位/模式按钮 → DeviceService.togglePower / setValue / setMode</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step decision"><div class="num">3</div><div><div class="txt">设备存在且参数合法？</div><div class="sub2">亮度 0–100%、档位 1–3、空调 16–30℃、窗帘 0–100%</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step action"><div class="num">4</div><div><div class="txt">更新 DeviceState 并刷新界面</div><div class="sub2">写入 AppStore → persist() → 页面重新取快照赋值 @State</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step"><div class="num">5</div><div><div class="txt">环境页采集输入</div><div class="sub2">滑块、精确输入框或场景卡片 → 构造 nextEnvironment</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step decision"><div class="num">6</div><div><div class="txt">EnvironmentService.validate 通过？</div><div class="sub2">有限数值；温度 10–40℃、湿度 20–90%、光照 0–1000 lux</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step action"><div class="num">7</div><div><div class="txt">写入环境与场景并持久化</div><div class="sub2">update(): setEnvironment + persist；applyScene(): 写入预设 + setScene</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step"><div class="num">8</div><div><div class="txt">首页与规则引擎读取同一份状态</div><div class="sub2">首页刷新环境摘要与设备卡片；运行自动化时使用该环境快照</div></div></div>
+    </div>
+
+    <div class="branches">
+      <div class="branch"><div class="label"><b>否</b>（第 3 步）</div><div class="result red">返回 ActionResult(ok=false, message)，不修改设备</div></div>
+      <div class="branch"><div class="label"><b>否</b>（第 6 步）</div><div class="result gray">返回具体错误文案，原环境保持 26℃/55%/300 lux</div></div>
+      <div class="branch"><div class="label">页面反馈</div><div class="result orange">用 promptAction.showToast 展示错误，输入框恢复原值</div></div>
+      <div class="branch"><div class="label">场景切换</div><div class="result green">学习模式 26/55/300/关；夜间休息 29/75/10/开</div></div>
+      <div class="branch"><div class="label">写入失败</div><div class="result red">PreferencesPersister 置 lastSaveFailed，运行态仍可用</div></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    关键约定：设备与环境均以 AppStore 单例为唯一数据源；服务层用返回值（ActionResult / 错误文案）表达失败而不抛异常；
+    非法输入不得写入内存或持久化数据；所有成功变更立即调用 persist()，供首页、规则引擎与下次启动恢复使用。
+  </div>
+</body>
+</html>
