@@ -1,9 +1,9 @@
-# 第二部分 · 成员B（02）：设备管理与环境模拟
+# 第二部分 · 刘永康（02）：设备管理与环境模拟
 
-- 负责人：成员B（02）
+- 负责人：刘永康（02）
 - GitHub 账号：XGMCG
 - 负责模块：`features/devices/DeviceService.ets`、`features/environment/EnvironmentService.ets`、`pages/DevicePage.ets`、`pages/EnvironmentPage.ets`
-- 个人报告（本地，不随仓库上传）：`reports/02-成员B-设备与环境-个人报告.docx`
+- 个人报告（本地，不随仓库上传）：`reports/02-刘永康-设备与环境-个人报告.docx`
 - 演示视频（本地，不随仓库上传）：`video/part-b-device-environment.mp4`
 
 ## 本部分源码

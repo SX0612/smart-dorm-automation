@@ -12,7 +12,7 @@ import { RuleService } from '../main/ets/features/rules/RuleService';
 import { RuleEngine } from '../main/ets/features/engine/RuleEngine';
 import { buildRule } from './TestHelpers';
 
-/** 成员C（03）规则管理、持久化与日志：正常、边界、异常各一条。 */
+/** 陈宇航（03）规则管理、持久化与日志：正常、边界、异常各一条。 */
 export default function storageLogTest() {
   describe('StorageLogTest', () => {
     beforeEach(() => {

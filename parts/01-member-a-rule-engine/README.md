@@ -1,9 +1,9 @@
-# 第一部分 · 成员A（01）：规则引擎与联动执行
+# 第一部分 · 宋旭（01）：规则引擎与联动执行
 
-- 负责人：成员A（01）
+- 负责人：宋旭（01）
 - GitHub 账号：SX0612
 - 负责模块：`features/engine/RuleEngine.ets`、`ConditionEvaluator.ets`、`ConflictResolver.ets`
-- 个人报告（本地，不随仓库上传）：`reports/01-成员A-规则引擎-个人报告.docx`
+- 个人报告（本地，不随仓库上传）：`reports/01-宋旭-规则引擎-个人报告.docx`
 - 演示视频（本地，不随仓库上传）：`video/part-a-rule-engine.mp4`
 
 ## 本部分源码

@@ -1,9 +1,9 @@
-# 第三部分 · 成员C（03）：规则管理、持久化与日志
+# 第三部分 · 陈宇航（03）：规则管理、持久化与日志
 
-- 负责人：成员C（03）
+- 负责人：陈宇航（03）
 - GitHub 账号：yusheng4477
 - 负责模块：`features/rules/RuleService.ets`、`features/logs/LogService.ets`、`common/storage/*`、`common/state/AppStore.ets`、规则/日志页面与 `EntryAbility.ets`
-- 个人报告（本地，不随仓库上传）：`reports/03-成员C-规则管理与持久化日志-个人报告.docx`
+- 个人报告（本地，不随仓库上传）：`reports/03-陈宇航-规则管理与持久化日志-个人报告.docx`
 - 演示视频（本地，不随仓库上传）：`video/part-c-rule-storage-log.mp4`
 
 ## 本部分源码

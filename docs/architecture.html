@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1600px; height: 980px;
+    font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: #f3f6fc; color: #182236; padding: 36px 44px;
+  }
+  .title { font-size: 30px; font-weight: 700; letter-spacing: 1px; }
+  .subtitle { font-size: 14px; color: #7a8699; margin-top: 6px; margin-bottom: 26px; }
+  .layer {
+    border-radius: 18px; padding: 18px 22px; margin-bottom: 18px;
+    background: #ffffff; box-shadow: 0 6px 20px rgba(20, 46, 91, 0.08);
+    border-left: 6px solid #2e5bff;
+  }
+  .layer.data { border-left-color: #00b39a; }
+  .layer.common { border-left-color: #f5a623; }
+  .layer-title { font-size: 15px; font-weight: 700; color: #1b3fa8; margin-bottom: 12px; }
+  .layer.data .layer-title { color: #00806f; }
+  .layer.common .layer-title { color: #b57900; }
+  .row { display: flex; gap: 14px; }
+  .box {
+    flex: 1; border-radius: 12px; padding: 12px 14px; background: #f7f9fd;
+    border: 1px solid #e6eaf2;
+  }
+  .box .name { font-size: 14px; font-weight: 700; color: #182236; }
+  .box .desc { font-size: 11px; color: #7a8699; margin-top: 4px; line-height: 1.5; }
+  .accent .name { color: #2e5bff; }
+  .arrow { text-align: center; font-size: 22px; color: #9fb0d0; line-height: 1; margin: 4px 0 12px; }
+  .tag {
+    display: inline-block; font-size: 10px; color: #2e5bff; background: #eaf0ff;
+    border-radius: 6px; padding: 2px 7px; margin-left: 6px; vertical-align: middle;
+  }
+  .tag.green { color: #00806f; background: #e6f7f3; }
+  .note { font-size: 11px; color: #7a8699; margin-top: 8px; }
+</style>
+</head>
+<body>
+  <div class="title">智宿联动 · 系统架构</div>
+  <div class="subtitle">页面层 → 业务服务与规则引擎 → 公共状态与持久化</div>
+
+  <div class="layer">
+    <div class="layer-title">页面层（ArkUI 声明式页面 · pages/）</div>
+    <div class="row">
+      <div class="box accent"><div class="name">Index 首页</div><div class="desc">环境摘要 · 场景切换 · 运行自动化 · 最近执行</div></div>
+      <div class="box"><div class="name">DevicePage</div><div class="desc">四类设备开关与参数控制</div></div>
+      <div class="box"><div class="name">EnvironmentPage</div><div class="desc">环境滑块 · 精确输入 · 边界校验</div></div>
+      <div class="box"><div class="name">RuleListPage</div><div class="desc">规则列表 · 启停 · 删除</div></div>
+      <div class="box"><div class="name">RuleEditPage</div><div class="desc">条件/动作/优先级编辑</div></div>
+      <div class="box"><div class="name">LogPage</div><div class="desc">执行日志筛选与详情</div></div>
+    </div>
+  </div>
+  <div class="arrow">▼</div>
+
+  <div class="layer data">
+    <div class="layer-title">业务服务与规则引擎（features/）</div>
+    <div class="row">
+      <div class="box"><div class="name">DeviceService</div><div class="desc">设备查找 · 开关/数值/模式 · applyAction</div></div>
+      <div class="box"><div class="name">EnvironmentService</div><div class="desc">范围校验 · 场景应用</div></div>
+      <div class="box"><div class="name">RuleService</div><div class="desc">规则增删改查 · 启停 · 摘要 · 排序</div></div>
+      <div class="box accent"><div class="name">RuleEngine<span class="tag">核心</span></div><div class="desc">环境快照 · 规则匹配 · 优先级排序 · 动作分发</div></div>
+      <div class="box"><div class="name">ConditionEvaluator / ConflictResolver</div><div class="desc">单条件比较与 AND/OR · 同设备动作占用判定</div></div>
+      <div class="box"><div class="name">LogService</div><div class="desc">日志追加 · 200 条上限 · 结果文案</div></div>
+    </div>
+    <div class="note">RuleEngine 调用 ConditionEvaluator 完成判断，调用 DeviceService.applyAction 执行动作，并通过 ConflictResolver 决定冲突动作是否跳过。</div>
+  </div>
+  <div class="arrow">▼</div>
+
+  <div class="layer common">
+    <div class="layer-title">公共状态与持久化（common/）</div>
+    <div class="row">
+      <div class="box accent"><div class="name">AppStore（单例）</div><div class="desc">唯一 AppState：environment / devices / rules / logs / currentSceneId</div></div>
+      <div class="box"><div class="name">StatePersister</div><div class="desc">持久化抽象，领域层只依赖接口</div></div>
+      <div class="box"><div class="name">PreferencesPersister</div><div class="desc">接口实现，写入失败只置标志位</div></div>
+      <div class="box"><div class="name">StorageService</div><div class="desc">Preferences 读写 · JSON 解析 · 异常捕获</div></div>
+      <div class="box"><div class="name">StateGuard</div><div class="desc">启动数据完整性校验，异常回退默认值</div></div>
+    </div>
+    <div class="note">EntryAbility 启动时先初始化 StorageService 并恢复数据，再注入 PreferencesPersister，最后加载首页。</div>
+  </div>
+</body>
+</html>

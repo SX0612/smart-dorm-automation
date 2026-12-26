@@ -3,7 +3,7 @@ import { AppStore } from '../main/ets/common/state/AppStore';
 import { createDefaultState } from '../main/ets/common/models/Defaults';
 import { EnvironmentService } from '../main/ets/features/environment/EnvironmentService';
 
-/** 成员B（02）设备管理与环境模拟：正常、边界、异常各一条。 */
+/** 刘永康（02）设备管理与环境模拟：正常、边界、异常各一条。 */
 export default function deviceEnvTest() {
   describe('DeviceEnvTest', () => {
     beforeEach(() => {

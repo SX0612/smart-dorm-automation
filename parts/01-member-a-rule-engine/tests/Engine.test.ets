@@ -12,7 +12,7 @@ import { RuleEngine } from '../main/ets/features/engine/RuleEngine';
 import { DeviceService } from '../main/ets/features/devices/DeviceService';
 import { buildRule } from './TestHelpers';
 
-/** 成员A（01）规则引擎与联动执行：正常、边界、异常各一条。 */
+/** 宋旭（01）规则引擎与联动执行：正常、边界、异常各一条。 */
 export default function engineTest() {
   describe('EngineTest', () => {
     beforeEach(() => {
