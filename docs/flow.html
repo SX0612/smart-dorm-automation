@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1400px; height: 1480px; background: #f3f6fc; color: #182236;
+    font-family: "Microsoft YaHei", "Segoe UI", sans-serif; padding: 34px 46px;
+  }
+  h1 { font-size: 28px; }
+  .sub { font-size: 13px; color: #7a8699; margin-top: 6px; margin-bottom: 24px; }
+  .flow { display: flex; gap: 22px; }
+  .steps { width: 760px; }
+  .step {
+    background: #fff; border-radius: 14px; padding: 14px 18px;
+    box-shadow: 0 5px 16px rgba(20,46,91,.08); border-left: 5px solid #2e5bff;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .step .num {
+    width: 30px; height: 30px; border-radius: 50%; background: #2e5bff; color: #fff;
+    font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none;
+  }
+  .step .txt { font-size: 15px; font-weight: 600; }
+  .step .sub2 { font-size: 11px; color: #7a8699; margin-top: 3px; font-weight: 400; }
+  .step.decision { border-left-color: #f5a623; }
+  .step.decision .num { background: #f5a623; }
+  .step.action { border-left-color: #00b39a; }
+  .step.action .num { background: #00b39a; }
+  .arrow { height: 26px; display: flex; align-items: center; justify-content: center; color: #a9b8d4; font-size: 18px; }
+  .branches { width: 520px; padding-top: 44px; }
+  .branch {
+    background: #fff; border-radius: 12px; padding: 12px 16px; margin-bottom: 14px;
+    border: 1px dashed #d9e1ef; box-shadow: 0 4px 12px rgba(20,46,91,.05);
+  }
+  .branch .label { font-size: 11px; color: #7a8699; }
+  .branch .label b { color: #f05252; }
+  .branch .result { font-size: 13px; font-weight: 600; margin-top: 4px; }
+  .branch .result.gray { color: #7a8699; }
+  .branch .result.orange { color: #c98a00; }
+  .branch .result.red { color: #f05252; }
+  .branch .result.green { color: #00806f; }
+  .spacer { height: 16px; }
+  .footer {
+    margin-top: 20px; background: #fff; border-radius: 14px; padding: 16px 20px;
+    font-size: 12px; color: #43506a; line-height: 1.8;
+    box-shadow: 0 5px 16px rgba(20,46,91,.08); border-left: 5px solid #00b39a;
+  }
+</style>
+</head>
+<body>
+  <h1>规则引擎业务流程图</h1>
+  <div class="sub">一轮自动化执行：环境快照 → 规则匹配 → 优先级排序 → 冲突处理 → 动作执行 → 日志与持久化</div>
+
+  <div class="flow">
+    <div class="steps">
+      <div class="step"><div class="num">1</div><div><div class="txt">用户点击「运行自动化」</div><div class="sub2">Index.runAutomation() 发起一轮执行</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step"><div class="num">2</div><div><div class="txt">创建本轮环境快照</div><div class="sub2">温度/湿度/光照/夜间模式深拷贝，后续评估不再读取新值</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step"><div class="num">3</div><div><div class="txt">规则排序</div><div class="sub2">priority 降序 → ruleId 字典序升序，保证结果可复现</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step decision"><div class="num">4</div><div><div class="txt">规则是否启用？</div><div class="sub2">enabled === true</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step decision"><div class="num">5</div><div><div class="txt">条件判断</div><div class="sub2">逐条比较；AND 全部成立，OR 任一成立</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step"><div class="num">6</div><div><div class="txt">形成匹配规则列表</div><div class="sub2">记录 matched 数量</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step decision"><div class="num">7</div><div><div class="txt">同一设备的同类动作是否已被占用？</div><div class="sub2">ConflictResolver 按 deviceId + actionType 判定</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step action"><div class="num">8</div><div><div class="txt">执行动作</div><div class="sub2">DeviceService.applyAction 校验设备与参数后更新设备状态</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="step"><div class="num">9</div><div><div class="txt">生成日志摘要并持久化</div><div class="sub2">LogService 追加日志（≤200 条），AppStore.persist() 写入 Preferences</div></div></div>
+    </div>
+
+    <div class="branches">
+      <div class="branch"><div class="label"><b>否</b>（第 4 步）</div><div class="result gray">记录「规则停用」，不参与判断</div></div>
+      <div class="branch"><div class="label"><b>否</b>（第 5 步）</div><div class="result gray">记录「条件不满足」及环境实际值</div></div>
+      <div class="branch"><div class="label"><b>是</b>（第 7 步）</div><div class="result orange">记录「冲突跳过」，注明占用规则</div></div>
+      <div class="branch"><div class="label">设备缺失 / 参数非法</div><div class="result red">记录「动作失败」，不抛出异常</div></div>
+      <div class="branch"><div class="label">动作执行成功</div><div class="result green">占用设备动作并记录「执行成功」</div></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    关键约定：本轮所有规则使用同一环境快照；先完成全部匹配与排序，再执行动作；冲突以“同一设备 + 同一动作类型”为单位，高优先级规则先占用；
+    执行结果汇总为「匹配规则数 / 成功动作数 / 冲突跳过数 / 失败动作数」，并在首页与日志页同步展示。
+  </div>
+</body>
+</html>
