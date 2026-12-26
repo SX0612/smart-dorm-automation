@@ -1,0 +1,8 @@
+class=EngineTest
+test=A01_and_rule_matched
+result=Success
+test=A02_temperature_boundary
+result=Success
+test=A03_action_missing_device
+result=Success
+Tests run: 10, Failure: 0, Error: 0, Pass: 10, Ignore: 0
