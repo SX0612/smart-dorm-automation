@@ -1,0 +1,10 @@
+{
+  "src": [
+    "pages/Index",
+    "pages/DevicePage",
+    "pages/EnvironmentPage",
+    "pages/RuleListPage",
+    "pages/RuleEditPage",
+    "pages/LogPage"
+  ]
+}
